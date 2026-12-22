@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project enquiry desk</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f4ef;color:#153939;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:900px}
+small{font-weight:700;letter-spacing:2px;color:#116a61}h1{font:42px Georgia;margin:12px 0}
+textarea,section{width:100%;background:white;border:1px solid #ccd6cf;border-radius:12px;padding:20px;margin:10px 0;font:inherit}
+button{cursor:pointer;font:inherit;color:inherit;border:1px solid #bccbc5;background:transparent;padding:6px 12px;border-radius:20px;margin:3px}
+#run{background:#105d54;color:white;padding:9px 22px}section{margin-top:22px}h2{margin:0}p{margin:6px 0 18px}
+meter{width:100%;display:block;accent-color:#167468}div{margin-top:12px;font-size:14px}b{float:right}
+</style>
+<small>CYNBIT &nbsp; / &nbsp; INTERN PROJECT</small>
+<h1>Project enquiry desk</h1>
+<label for="brief">What does the client need?</label>
+<textarea rows="3" id="brief" maxlength="3000">We manually enter totals from PDF invoices. Can you automate this?</textarea>
+<button id="run">Check fit</button> Try
+<button data-example="Google has stopped indexing our product pages.">Search</button>
+<button data-example="We need a mobile app and a WhatsApp bot.">Mixed</button>
+<button data-example="Can we talk tomorrow?">Vague</button>
+<section aria-live="polite" id="result">Open this file in Edge or Chrome with JavaScript enabled to run the demo.</section>
+Local demo · Similarity ranges from 0 to 1. A reviewer makes the final call.
+<footer style='margin-top:24px;font-size:14px'>Samarth Mishra &middot; AI/ML Internship Assessment</footer>
+<script>
+// Each row represents a service, with vocabulary from fictional briefs.
+const services = [
+  ["AI automation", "Which steps still need a person's approval?",
+   "ai automate automation manual repetitive workflow invoices extract documents pdf data entry chatbot answer customer questions support tickets replies whatsapp bot classify emails leads crm transcription"],
+  ["Software development", "Who will use the first version and what should they be able to do?",
+   "build develop website web mobile app android ios dashboard portal booking payments ecommerce store inventory software api login customers orders tracking system marketplace"],
+  ["Cloud systems", "Where does the application run today and what tends to fail?",
+   "cloud aws azure migrate migration hosting server downtime deployment deploy kubernetes docker backups database infrastructure scaling traffic crashes latency monitoring"],
+  ["Technical SEO", "Which pages should appear for which searches?",
+   "seo google search organic ranking rankings visibility keywords indexing indexed pages sitemap crawl traffic website backlinks metadata results"]
+];
+
+const words = text => [...new Set(text.toLowerCase().match(/[a-z0-9]+/g) || [])];
+const docs = services.map(row => words(row[2]));
+const idf = new Map();
+for (const term of new Set(docs.flat())) {
+  const count = docs.filter(doc => doc.includes(term)).length;
+  idf.set(term, 1 + Math.log((docs.length + 1) / (count + 1)));
+}
+
+function norm(terms) {
+  return Math.hypot(...terms.map(t => idf.get(t)));
+}
+
+function assess(text) {
+  const query = words(text).filter(t => idf.has(t));
+  const ranking = docs.map((doc, index) => {
+    const hits = query.filter(t => doc.includes(t));
+    const dot = hits.reduce((total, t) => total + idf.get(t) ** 2, 0);
+    const score = query.length ? dot / (norm(query) * norm(doc)) : 0;
+    return {index, hits, score};
+  }).sort((a,b) => b.score - a.score);
+  const [first, second] = ranking;
+  let reason = "";
+  if (first.hits.length < 2) reason = "Too few matching terms. Ask for a specific example.";
+  else if (first.score - second.score < 0.10) reason = "Two services look close. Ask which outcome comes first.";
+  return {ranking, reason, choice: reason ? -1 : first.index};
+}
+
+if (typeof module !== "undefined") module.exports = {assess, services};
+
+</script>
+<script>
+const input = document.querySelector("#brief");
+const output = document.querySelector("#result");
+function show() {
+  const {choice, ranking, reason} = assess(input.value);
+  const [title, question] = services[choice] || ["Manual review", reason];
+  output.replaceChildren();
+  function add(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    output.append(element);
+    return element;
+  }
+  add("small","SUGGESTED NEXT STEP");
+  add("h2",title);
+  add("p",question);
+  for (const {index,hits,score} of ranking) {
+    const row = add("div",services[index][0] + (hits.length ? " · " + hits.join(", ") : ""));
+    const value = document.createElement("b");
+    value.textContent = score.toFixed(3);
+    row.append(value);
+    add("meter","").value = score;
+  }
+}
+document.querySelector("#run").onclick = show;
+input.oninput = () => output.textContent = "Select Check fit to update the suggestion.";
+for (const button of document.querySelectorAll("[data-example]")) {
+  button.onclick = () => { input.value = button.dataset.example; show(); };
+}
+show();
+</script></html>
