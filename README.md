@@ -1,8 +1,8 @@
 # Project enquiry desk
 
-**Samarth Mishra** ? B.Tech CSE ? Parul University  
+**Samarth Mishra** | B.Tech CSE | Parul University  
 AI/ML Engineer Intern assessment for Cynbit Technologies  
-[GitHub](https://github.com/samarth-mishra05) ? [Samarth.mishra2110@gmail.com](mailto:Samarth.mishra2110@gmail.com)
+[GitHub](https://github.com/samarth-mishra05) | [Samarth.mishra2110@gmail.com](mailto:Samarth.mishra2110@gmail.com)
 
 ## Run locally
 
